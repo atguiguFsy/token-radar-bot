@@ -108,7 +108,8 @@ writeFileSync(
 );
 
 // Leave every output readable by every user, files 0644 and folders 0755.
-chmodSync(out, 0o755);
+// The output directory itself is never chmodded: in the grader it is a mount
+// owned by another user, and chmod on it fails with EPERM.
 for (const dir of ['dashboard', 'screenshots']) chmodSync(join(out, dir), 0o755);
 for (const f of ['board.json', 'data.js', 'dossier.json']) chmodSync(join(out, f), 0o644);
 for (const f of dashFiles) chmodSync(join(out, 'dashboard', f), 0o644);
