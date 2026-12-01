@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols, ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">Protocols whose record carries no token yet, ranked by what a token would be worth if the record stayed as it is.</p>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <section class="panel" aria-label="How to read this board">
+    <h2>How to read this board</h2>
+    <p>Every row is a protocol that <strong>records no token</strong> — no market cap, no CoinGecko id, no symbol in the snapshot. That is the record's word, not proof it has none. Implied value is the model's own claim, from the snapshot's figures alone: <code>TVL &times; 0.30 &times; growth &times; maturity</code>. Growth is the 7-day TVL change clamped to &minus;50&hellip;150%, weighted 0.8; maturity rises with the days the protocol has run with no token, from 0.5 to 1.0 over 730 days. The board never predicts whether or when a token is issued.</p>
+    <p>The watchlist is the floor, never the ceiling: 40 protocols at or above $50M TVL with no token recorded, plus 260 early finds below the floor. The Live view at the bottom lists protocols whose token already trades, by market cap — the market's value, never an implied one.</p>
+  </section>
+
+  <section class="panel controls" aria-label="Filters">
+    <label>Search <input id="q" type="search" placeholder="name or slug" autocomplete="off"></label>
+    <label>Category <select id="cat"><option value="">All categories</option></select></label>
+    <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+    <label>List <select id="list">
+      <option value="all">All 300 rows</option>
+      <option value="watchlist">Watchlist only</option>
+      <option value="early">Early finds only</option>
+    </select></label>
+    <label>Sort by <select id="sort">
+      <option value="rank">Rank (implied value)</option>
+      <option value="tvl">TVL</option>
+      <option value="growth">7-day change</option>
+      <option value="age">Age (days listed)</option>
+      <option value="name">Name A–Z</option>
+    </select></label>
+    <span class="count" id="count"></span>
+  </section>
+
+  <section class="panel" aria-label="Ranked board">
+    <table id="board">
+      <thead><tr>
+        <th data-sort="rank">#</th>
+        <th data-sort="name">Protocol</th>
+        <th data-sort="category">Category</th>
+        <th>Chains</th>
+        <th data-sort="tvl">TVL</th>
+        <th data-sort="growth">7d</th>
+        <th data-sort="age">Age</th>
+        <th data-sort="value">Implied value</th>
+        <th>List</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">Click a row for its detail view and farm plan. Click a column heading to sort by it.</p>
+  </section>
+
+  <section class="panel detail" id="detail" aria-label="Protocol detail" hidden>
+    <div class="detail-head">
+      <div>
+        <h2 id="d-name"></h2>
+        <p class="sub" id="d-meta"></p>
+      </div>
+      <button id="d-close" type="button">Close</button>
+    </div>
+    <dl class="stats" id="d-stats"></dl>
+    <h3>Why it ranks here — the model, step by step</h3>
+    <ol class="model-steps" id="d-model"></ol>
+    <h3>Farm plan — 8 steps</h3>
+    <ol class="farm" id="d-farm"></ol>
+    <p class="warn">This plan farms the protocol as it stands. It assumes no token exists and no airdrop is promised; never pay anyone to claim, and only use links the protocol itself publishes.</p>
+  </section>
+
+  <section class="panel" aria-label="Live tokens">
+    <h2>Already trading — the Live view</h2>
+    <p>These protocols already have a token that trades. Their value below is the market cap the snapshot records, not an implied value, and they are never ranked on this board.</p>
+    <table id="live">
+      <thead><tr><th>Protocol</th><th>Category</th><th>Chains</th><th>TVL</th><th>Market cap</th><th>7d</th></tr></thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-label="Model">
+    <h2>The model, in full</h2>
+    <p><code>implied = max(1, round(TVL &times; 0.30 &times; (1 + clamp(7d, &minus;50, 150) / 100 &times; 0.8) &times; (0.5 + min(age, 730) / 730 &times; 0.5)))</code></p>
+    <p>Age unknown: 240 days. Constants are fixed for every row; no name is ever special-cased. Model version <strong>radar-2</strong>.</p>
+    <p id="source"></p>
+  </section>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
